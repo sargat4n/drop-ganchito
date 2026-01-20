@@ -4,7 +4,7 @@
 #include <fakemeta>
 
 #define PLUGIN_NAME "Droppear Ganchito"
-#define PLUGIN_VERSION "0.1.0"
+#define PLUGIN_VERSION "0.1.1"
 #define PLUGIN_AUTHOR "Sargatan (https://steamcommunity.com/id/sargatan)"
 
 #define KNIFE_MODEL "models/p_knife_1.mdl"
@@ -61,12 +61,15 @@ public cmd_ganchito(id)
         return PLUGIN_HANDLED;
     }
 
+    if (get_pcvar_num(g_cvarDebug) == 0)
+    {
+        client_print(id, print_chat, "[Ganchito] El comando /ganchito solo está habilitado en modo debug.");
+        return PLUGIN_HANDLED;
+    }
+
     if (cs_get_user_team(id) != CS_TEAM_T)
     {
-        if (get_pcvar_num(g_cvarDebug))
-        {
-            client_print(id, print_chat, "[Ganchito] Solo los terroristas pueden usar este comando.");
-        }
+        client_print(id, print_chat, "[Ganchito] Solo los terroristas pueden usar este comando.");
         return PLUGIN_HANDLED;
     }
 
@@ -85,10 +88,7 @@ public cmd_ganchito(id)
         }
     }
 
-    if (get_pcvar_num(g_cvarDebug))
-    {
-        client_print(id, print_chat, "[Ganchito] Ganchito otorgado.");
-    }
+    client_print(id, print_chat, "[Ganchito] Ganchito otorgado.");
 
     return PLUGIN_HANDLED;
 }
@@ -207,7 +207,7 @@ stock drop_special_knife(id)
 
     if (get_pcvar_num(g_cvarDebug))
     {
-        server_print("[Ganchito] Drop ent=%d at %.1f %.1f %.1f", ent, ground[0], ground[1], ground[2]);
+        client_print(id, print_chat, "[Ganchito] Drop ent=%d at %.1f %.1f %.1f", ent, ground[0], ground[1], ground[2]);
     }
 
     set_task(KNIFE_LIFETIME, "remove_dropped_knife", TASK_REMOVE_BASE + ent);
@@ -243,7 +243,7 @@ public on_knife_touch(ent, id)
     {
         new name[32];
         get_user_name(id, name, charsmax(name));
-        server_print("[Ganchito] Touch ent=%d by %s", ent, name);
+        client_print(id, print_chat, "[Ganchito] Touch ent=%d by %s", ent, name);
     }
 
     emit_sound(id, CHAN_ITEM, PICKUP_SOUND, 1.0, ATTN_NORM, 0, PITCH_NORM);
@@ -275,11 +275,6 @@ public remove_dropped_knife(taskid)
     if (!equal(classname, KNIFE_CLASSNAME))
     {
         return;
-    }
-
-    if (get_pcvar_num(g_cvarDebug))
-    {
-        server_print("[Ganchito] Remove ent=%d", ent);
     }
 
     remove_entity(ent);
